@@ -127,3 +127,37 @@ class FindElement(object):
             self.currentElement = None
 
         return True if self.currentElement else False
+
+    def showCredentials(self, driver: Firefox | Chrome, title: str="Show") -> bool:
+        """
+        Showing credentials.
+
+        :param driver: driver which currently running.
+        :param title: value of title attribute.
+        :return: True or False.
+        """
+
+        try:
+            self.currentElement = driver.find_element(By.CSS_SELECTOR, f"[title='{title}']")
+
+        except Exception:
+            self.currentElement = None
+
+        return True if self.currentElement else False
+
+    def findCredentials(self, driver: Firefox | Chrome, tName: str="code") -> bool:
+        """
+        Finding username from credentials.
+
+        :param driver: driver which currently running.
+        :return: True or Flase.
+        """
+
+        try:
+            self.currentElement = driver.find_elements(By.TAG_NAME, tName)
+
+        except Exception:
+            self.currentElement = None
+
+        return True if self.currentElement else False
+
