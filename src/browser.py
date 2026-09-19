@@ -3,9 +3,10 @@
 
 from os                            import path
 from time                          import sleep
-from proxy                         import ConProxy
 from login                         import Login
+from proxy                         import ConProxy
 from getConf                       import GetConf
+from getCredentials                import GetCredentials
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver            import (
     Chrome,
@@ -24,8 +25,8 @@ class Options(object):
     def __init__(
             self,
             dName: str,
-            proxy: str,
-            pType: str,
+            proxy: str="",
+            pType: str="",
             pVersion: int=5,
             downloadPath: str="",
         ) -> None:
@@ -41,22 +42,26 @@ class Options(object):
         
         try:
 
-            # proxy = ConProxy(proxy, pType, pVersion)
+            if proxy:
+                proxy = ConProxy(proxy, pType, pVersion)
 
-            # if proxy.proxy:
-            #     self.proxy = proxy.proxy
+                if proxy.proxy:
+                    self.proxy = proxy.proxy
 
-                match dName:
+                else:
+                    raise Exception(f"Error while testing proxy, your proxy is not available")
+            else:
+                self.proxy = None
 
-                    case "chrome":
-                        self.options = ChromeOptions()
-                        self.chromeSetup(downloadPath)
+            match dName:
 
-                    case "firefox":
-                        self.options = FirefoxOptions()
-                        self.firefoxSetup(downloadPath)
-            # else:
-            #     raise Exception(f"Error while testing proxy, your proxy is not available")
+                case "chrome":
+                    self.options = ChromeOptions()
+                    self.chromeSetup(downloadPath)
+                    
+                case "firefox":
+                    self.options = FirefoxOptions()
+                    self.firefoxSetup(downloadPath)
 
         except Exception as er:
             print(f"Error While initializing -> {er}.")
@@ -72,8 +77,10 @@ class Options(object):
         arguments = [
             "--no-sandbox","--headless",
             "--disable-gpu", "--ignore-certificate-errors",
-            "--proxy-server=socks5://localhost:9050",
         ]
+
+        if self.proxy:
+            arguments.append("--proxy-server=socks5://localhost:9050")
 
         for arg in arguments:
             self.options.add_argument(arg)
@@ -88,13 +95,14 @@ class Options(object):
         :return:
         """
 
-        # arguments = ["--no-sandbox", "--disable-gpu", "--width=1920", "--height=1080"]
-        arguments = ["--width=1920", "--height=1080"]
+        arguments = ["--headless", "--no-sandbox", "--disable-gpu"]
+
+        if self.proxy:
+            self.options.proxy = self.proxy
 
         for arg in arguments:
             self.options.add_argument(arg)
 
-        # self.options.proxy = self.proxy
         self.platform_name = "firefox"
         self.options.set_preference("browser.download.folderList", 2)
         self.options.set_preference("browser.download.dir", downloadPath)
@@ -112,8 +120,9 @@ class Driver(object):
         "main": "https://protonvpn.com",
         "login": "https://account.protonvpn.com/login",
         "config": "https://account.protonvpn.com/downloads#openvpn-configuration-files",
+        "credentials": "https://account.protonvpn.com/account-password#openvpn",
     }
-    
+
     def __init__(self, options: Options) -> None:
         """
         Initializing Driver class to build a browser setup.
@@ -127,11 +136,8 @@ class Driver(object):
             self.driver: Firefox | Chrome = Firefox(options.options) if options.platform_name == "firefox" else Chrome(options.options)
             self.wait: WebDriverWait = WebDriverWait(self.driver, 20)
 
-            # if self.driver.get(self.URLS.get("main")):
-            #     print("Main page got succesfully.")
-            # else:
-            #     raise Exception("Check the connection and try again.")
-
+            self.driver.get(self.URLS.get("main"))
+            
         except Exception as er:
             print(f"Error while creating Driver -> {er}.")
 
@@ -181,19 +187,48 @@ class Driver(object):
             if getConf.choosePlatform(self.driver):
                 if getConf.chooseConfigType(self.driver):
 
-                    print("Downloading configuration files.")
+                    print("Downloading configuration files starts.")
                     getConf.downloadConfigs(self.driver)
                     print("Downloading ends.")
 
         except Exception as er:
             print(f"Error while getting config -> {er}")
 
+    def findCredentials(self,) -> None:
+        """
+        Finding and storing credentials which needed for configuration.
+
+        :param ymlCursor: yaml file cursor
+        :return:
+        """
+
+        try:
+
+            self.driver.get(self.URLS.get("credentials"))
+            sleep(20)
+
+            getCredentials: GetCredentials = GetCredentials()
+
+            if getCredentials.findCredentials(self.driver):
+                print(f"username: {getCredentials.username}\npassword: {getCredentials.password}")
+
+        except Exception as er:
+            print(f"Error while finding credentials -> {er}")
+
+
 if __name__ == "__main__":
 
     proxy = "127.0.0.1:9050"
+    username = "woozyhh@gmail.com"
+    password = "7uhbvgy6%%"
 
-    options = Options("firefox", proxy, "socks", 5, "/home/woozy/mine/bestconf/configs")
+    optionsWithProxy = Options("firefox", proxy, "socks", 5, "/home/woozy/mine/bestconf/configs")
+    # optionsWithOutProxy = Options("firefox", "/home/woozy/mine/bestconf/configs")
+
     browser = Driver(options)
 
-    browser.login("woozyhh@gmail.com", "7uhbvgy6%%")
+    browser.login(username, password)
     browser.getConfig("linux", "0")
+
+    browser.findCredentials()
+    
