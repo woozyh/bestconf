@@ -53,7 +53,6 @@ class GetConf(object):
 
         except Exception as er:
             print(er)
-            print("kir2")
             return False
 
     def chooseConfigType(self, driver: Firefox | Chrome) -> bool:
@@ -93,7 +92,6 @@ class GetConf(object):
             if self.findElement.findDownloadButtons(driver):
                 for element in self.findElement.currentElement:
                     if element.text.strip() == text:
-                        print("kos")
                         element.click()
 
                 return True
