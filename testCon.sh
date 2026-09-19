@@ -7,7 +7,6 @@ CONFIG_DIR="${1:?Usage: $0 config-directory credentials.txt}"
 CREDENTIALS="${2:?Usage: $0 config-directory credentials.txt}"
 
 CONNECT_WAIT=6
-WAIT_AFTER_TEST=6
 
 if [[ ! -d "$CONFIG_DIR" ]]; then
     echo "Configuration directory not found: $CONFIG_DIR" >&2
@@ -21,12 +20,12 @@ fi
 
 username=$(
     sed -n 's/^[[:space:]]*username[[:space:]]*:[[:space:]]*//p' \
-    "$CREDENTIALS" | head -n 1
+        "$CREDENTIALS" | head -n 1
 )
 
 password=$(
     sed -n 's/^[[:space:]]*password[[:space:]]*:[[:space:]]*//p' \
-    "$CREDENTIALS" | head -n 1
+        "$CREDENTIALS" | head -n 1
 )
 
 if [[ -z "$username" || -z "$password" ]]; then
@@ -65,13 +64,18 @@ if (( ${#configs[@]} == 0 )); then
     exit 0
 fi
 
+# Create destination directories if they do not already exist.
+LINUX_DIR="$CONFIG_DIR/linux"
+ANDROID_DIR="$CONFIG_DIR/android"
+
+mkdir -p "$LINUX_DIR" "$ANDROID_DIR"
+
 for config in "${configs[@]}"; do
     [[ -f "$config" ]] || continue
 
-    config_dir=$(dirname "$config")
     config_name=$(basename "$config")
 
-    temp_config=$(mktemp "$config_dir/.${config_name}.XXXXXX")
+    temp_config=$(mktemp "$CONFIG_DIR/.${config_name}.XXXXXX")
     log_file=$(mktemp)
 
     chmod 600 "$temp_config" "$log_file"
@@ -85,22 +89,18 @@ for config in "${configs[@]}"; do
     echo
     echo "Testing: $config"
 
-    # Start OpenVPN 3 and capture its output.
     stdbuf -oL -eL openvpn3 session-start \
         --config "$temp_config" > "$log_file" 2>&1 &
 
     openvpn_pid=$!
 
-    # Wait six seconds for "Connected to ...".
     sleep "$CONNECT_WAIT"
 
-    # Display the output received so far.
     cat "$log_file"
 
-    # Extract the session path.
     session_path=$(
         grep -oE '/net/openvpn/v3/sessions/[A-Za-z0-9_-]+' \
-        "$log_file" | head -n 1
+            "$log_file" | head -n 1
     )
 
     if grep -qE '^Connected to ' "$log_file"; then
@@ -108,12 +108,23 @@ for config in "${configs[@]}"; do
 
         disconnect_session "$session_path"
 
-        # Stop the foreground session-start process.
         kill "$openvpn_pid" >/dev/null 2>&1 || true
         wait "$openvpn_pid" >/dev/null 2>&1 || true
 
+        # Keep the original connected configuration in the linux directory.
+        linux_config="$LINUX_DIR/$config_name"
+        mv -f "$config" "$linux_config"
+
+        # Create the Android version with lines 66, 67, and 68 removed.
+        android_config="$ANDROID_DIR/$config_name"
+        sed '66d;67d;68d;' "$linux_config" > "$android_config"
+
+        chmod 600 "$linux_config" "$android_config"
+
         rm -f "$temp_config"
-        echo "Keeping: $config"
+
+        echo "Linux configuration:   $linux_config"
+        echo "Android configuration: $android_config"
     else
         echo "FAILED: $config"
         echo "Deleting: $config"
@@ -130,7 +141,6 @@ for config in "${configs[@]}"; do
     fi
 
     rm -f "$log_file"
-
 done
 
 echo
