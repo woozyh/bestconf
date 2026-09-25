@@ -2,7 +2,7 @@
 
 
 from time               import sleep
-from findElement        import FindElement
+from .findElement        import FindElement
 from selenium.webdriver import (
     Chrome,
     Firefox,

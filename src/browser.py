@@ -1,14 +1,14 @@
 #!/usr/bin/python3.12.3
 
 
-from os                            import path
-from time                          import sleep
-from login                         import Login
-from proxy                         import ConProxy
-from getConf                       import GetConf
-from getCredentials                import GetCredentials
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver            import (
+from os                             import path
+from time                           import sleep
+from .login                         import Login
+from .proxy                         import ConProxy
+from .getConf                       import GetConf
+from .getCredentials                import GetCredentials
+from selenium.webdriver.support.ui  import WebDriverWait
+from selenium.webdriver             import (
     Chrome,
     Firefox,
     ChromeOptions,
@@ -39,7 +39,7 @@ class Options(object):
         :param pVersion: proxy version for socks proxy.
         :return:
         """
-        
+
         try:
 
             if proxy:
@@ -169,7 +169,7 @@ class Driver(object):
         except Exception as er:
             print(f"Error while login -> {er}")
 
-    def getConfig(self, platform: str, cType: str) -> None:
+    def getConfig(self, platform: str, cType: list) -> None:
         """
         Getting config files from protonvpn.
 
@@ -179,6 +179,7 @@ class Driver(object):
         """
 
         try:
+
 
             self.driver.get(self.URLS.get("config"))
 
@@ -204,31 +205,13 @@ class Driver(object):
 
         try:
 
-            self.driver.get(self.URLS.get("credentials"))
-            sleep(20)
+            self.driver.get(self.URLS.get("credentials")); sleep(20)
 
-            getCredentials: GetCredentials = GetCredentials()
+            self.getCredentials: GetCredentials = GetCredentials()
 
-            if getCredentials.findCredentials(self.driver):
-                print(f"username: {getCredentials.username}\npassword: {getCredentials.password}")
+            if self.getCredentials.findCredentials(self.driver):
+                print(f"username: {self.getCredentials.username}\npassword: {self.getCredentials.password}")
 
         except Exception as er:
             print(f"Error while finding credentials -> {er}")
 
-
-if __name__ == "__main__":
-
-    proxy = "127.0.0.1:9050"
-    username = "woozyhh@gmail.com"
-    password = "7uhbvgy6%%"
-
-    optionsWithProxy = Options("firefox", proxy, "socks", 5, "/home/woozy/mine/bestconf/configs")
-    # optionsWithOutProxy = Options("firefox", "/home/woozy/mine/bestconf/configs")
-
-    browser = Driver(options)
-
-    browser.login(username, password)
-    browser.getConfig("linux", "0")
-
-    browser.findCredentials()
-    

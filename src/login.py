@@ -1,7 +1,7 @@
 #!/usr/bin/python3.12.3
 
 from time                                 import sleep
-from findElement                          import FindElement
+from .findElement                          import FindElement
 from selenium.webdriver.support.ui        import WebDriverWait
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver                   import (
