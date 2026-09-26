@@ -225,4 +225,4 @@ configs/*
 src/__init__.py
 
 # cfg.yaml
-cfg.yaml
+./cfg.yaml
