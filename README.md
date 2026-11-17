@@ -1,2 +1,26 @@
 # bestconf
-Finding best config from proton vpn.
+
+Downloading openvpn configs from protonvpn and test them for connection.
+
+## Quick Start
+
+```bash
+# Clone the repository
+git clone https://github.com/woozyh/bestconf.git
+cd bestconf
+
+# Setup help
+python3 setup.py --help
+
+# Example Setup
+python3 setup.py -u username1 username2 -p password1 password2 -y configuration.yaml -r requierments.txt
+
+# Run help
+python run.py --help
+
+# Run normally
+python3 run.py -y configuration.yaml
+
+# Run with proxy
+python3 run.py -y configuration.yaml - p host:port
+
