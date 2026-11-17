@@ -82,7 +82,6 @@ def updateConf(envPath: str, aspect: str, value: any, name: str="") -> None:
                     content = safe_load(yml)
                     content[aspect] = value
 
-
             with open(envPath, "w") as yml:
                 dump(content, yml)
 

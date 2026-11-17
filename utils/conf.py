@@ -1,13 +1,8 @@
 YAML_CONF: dict[str, dict] = {
     "PATH": {
+        "configs": "",
         "environment": "",
     },
-    "LOGIN": {
-        "username": "",
-        "password": "",
-    },
-    "CREDENTIALS": {
-        "username": "",
-        "password": "",
-    },
+    "LOGIN": list(),
+    "CREDENTIALS": {},
 }

@@ -35,9 +35,9 @@ class Setup(object):
 
         try:
 
-            if args.username and args.password:
+            if args.usernames and args.passwords:
                 self.args: Namespace = args
-                self.setLoginCredentials(args.username, args.password)
+                self.setLoginCredentials(args.usernames, args.passwords)
 
             else:
                 raise Exception("Error, username and password can not be empty!!!")
@@ -56,17 +56,17 @@ class Setup(object):
 
         return True if path.exists(_path) else False
 
-    def setLoginCredentials(self, username: str, password: str) -> None:
+    def setLoginCredentials(self, usernames: list[str], passwords: list[str]) -> None:
         """
         Setting login credentials.
 
-        :param username: username.
-        :param password: password.
+        :param usernames: list of usernames.
+        :param passwords: list of passwords.
         :return:
         """
 
-        conf.YAML_CONF["LOGIN"]["username"] = username
-        conf.YAML_CONF["LOGIN"]["password"] = password
+        for username, password in zip(usernames, passwords):
+            conf.YAML_CONF["LOGIN"].append([username, password])
 
     def setupYaml(self,) -> bool:
         """
@@ -77,10 +77,12 @@ class Setup(object):
         """
 
         envPath: str = path.join(getcwd(), self.args.yamlcfg)
+        configsPath: str = path.join(getcwd(), "configs")
 
         try:
 
             if self.checkPath(envPath):
+                conf.YAML_CONF["PATH"]["configs"] = configsPath
                 conf.YAML_CONF["PATH"]["environment"] = envPath
                 yml.writeConf(conf.YAML_CONF)
 
@@ -163,8 +165,8 @@ if __name__ == "__main__":
 
     parser: ArgumentParser = ArgumentParser()
 
-    parser.add_argument("-u", "--username", help="username for login.", default="")
-    parser.add_argument("-p", "--password", help="password for login.", default="")
+    parser.add_argument("-u", "--usernames", help="username for login.", nargs="+", default="")
+    parser.add_argument("-p", "--passwords", help="password for login.", nargs="+", default="")
     parser.add_argument("-y", "--yamlcfg", help="yaml configuration file path.", default="cfg.yaml")
     parser.add_argument("-r", "--requierments", help="requierments.txt file path.", default="requierments.txt")
 

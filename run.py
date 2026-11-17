@@ -54,6 +54,30 @@ class Run(object):
 
         return yml.readConf(self.yamlPath, "LOGIN")
 
+    def getConfigsPath(self,) -> str:
+        """
+        Getting configs stored dir.
+
+        :param:
+        :return: string object containing dir path.
+        """
+
+        return yml.readConf(self.yamlPath, "PATH", "configs")
+
+    def updateCredentials(self, username: str, credential: list[str, str]) -> dict:
+        """
+        Updating credentials of user.
+
+        :param username: username of user.
+        :param credential: credential of user.
+        :return:
+        """
+
+        oldCred: dict = yml.readConf(self.yamlPath, "CREDENTIALS")
+        oldCred.update([("username", credential)])
+
+        return oldCred
+
     def browserRun(self,) -> None:
         """
         Running browser to get config files.
@@ -62,19 +86,25 @@ class Run(object):
         :return:
         """
 
-        loginCredentials: dict = self.getLoginCredentials()
+        configsPath: str = self.getConfigsPath()
+        loginCredentials: list[list[str, str]] = self.getLoginCredentials()
 
-        optionsWithProxy = browser.Options("firefox", self.proxy, "socks", 5, "/home/woozy/mine/bestconf/configs")
-        # optionsWithoutProxy = browser.Options("firefox", "/home/woozy/mine/bestconf/configs")
+        if self.proxy:
+            options = browser.Options("firefox", self.proxy, "socks", 5, configsPath)
+        else:
+            options = browser.Options("firefox", self.proxy, configsPath)
 
-        broser = browser.Driver(optionsWithProxy)
-
-        broser.login(loginCredentials["username"], loginCredentials["password"])
+        broser = browser.Driver(options)
         
-        broser.getConfig("linux", "0")
-        broser.findCredentials()
+        for username, password in loginCredentials:
+            print("start login")
+            broser.login(username, password)
+            print("end login")
+            broser.getConfig("linux", "0")
+            broser.findCredentials()
 
-        yml.updateConf(self.yamlPath, "CREDENTIALS", {"username": broser.getCredentials.username, "password": broser.getCredentials.password})
+            newCredential: dict = self.updateCredentials(username, [broser.findCredentials.username, broser.findCredentials.password])
+            yml.updateConf(self.yamlPath, "CREDENTIALS", newCredential)
 
 
 if __name__ == "__main__":
@@ -89,6 +119,7 @@ if __name__ == "__main__":
         run: Run = Run(args)
 
         run.browserRun()
+
     except ArgumentError as er:
         print(f"Error on argument parsing -> {er}.")
         exit(1)
