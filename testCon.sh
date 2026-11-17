@@ -121,7 +121,7 @@ for config in "${configs[@]}"; do
 
         chmod 600 "$linux_config" "$android_config"
 
-        rm -f "$temp_config"
+	rm -f "$temp_config"
 
         echo "Linux configuration:   $linux_config"
         echo "Android configuration: $android_config"
