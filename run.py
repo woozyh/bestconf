@@ -74,7 +74,7 @@ class Run(object):
         """
 
         oldCred: dict = yml.readConf(self.yamlPath, "CREDENTIALS")
-        oldCred.update([("username", credential)])
+        oldCred.update([(username, credential)])
 
         return oldCred
 
@@ -94,17 +94,17 @@ class Run(object):
         else:
             options = browser.Options("firefox", self.proxy, configsPath)
 
-        broser = browser.Driver(options)
-        
         for username, password in loginCredentials:
-            print("start login")
+            broser = browser.Driver(options)
+
             broser.login(username, password)
-            print("end login")
             broser.getConfig("linux", "0")
             broser.findCredentials()
 
-            newCredential: dict = self.updateCredentials(username, [broser.findCredentials.username, broser.findCredentials.password])
+            newCredential: dict = self.updateCredentials(username, [broser.getCredentials.username, broser.getCredentials.password])
             yml.updateConf(self.yamlPath, "CREDENTIALS", newCredential)
+
+            broser.quitDriver()
 
 
 if __name__ == "__main__":
