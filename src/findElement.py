@@ -89,7 +89,6 @@ class FindElement(object):
             self.currentElement = driver.find_element(By.ID, pId)
             
         except Exception as er:
-            print("kir")
             print(er)
             self.currentElement = None
 
@@ -107,7 +106,6 @@ class FindElement(object):
             self.currentElement = driver.find_element(By.ID, cId)
 
         except Exception:
-            print("kirkir")
             self.currentElement = None
 
         return True if self.currentElement else False
