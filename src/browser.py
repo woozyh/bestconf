@@ -215,3 +215,13 @@ class Driver(object):
         except Exception as er:
             print(f"Error while finding credentials -> {er}")
 
+    def quitDriver(self,) -> None:
+        """
+        Quiting driver.
+
+        :param:
+        :return:
+        """
+
+        self.driver.quit()
+    
