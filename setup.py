@@ -38,6 +38,7 @@ class Setup(object):
             if args.usernames and args.passwords:
                 self.args: Namespace = args
                 self.setLoginCredentials(args.usernames, args.passwords)
+                self.setConfigsPath(args.usernames)
 
             else:
                 raise Exception("Error, username and password can not be empty!!!")
@@ -68,6 +69,17 @@ class Setup(object):
         for username, password in zip(usernames, passwords):
             conf.YAML_CONF["LOGIN"].append([username, password])
 
+    def setConfigsPath(self, usernames: list[str]) -> None:
+        """Setting config paths.
+
+        :param usernames: usernames of users.
+        :return:
+        """
+
+        for username in usernames:
+            configsPath: str = path.join(getcwd(), "configs", username)
+            conf.YAML_CONF["PATH"]["configs"].append(configsPath)
+            
     def setupYaml(self,) -> bool:
         """
         Setting up configuration yaml file.
@@ -77,12 +89,10 @@ class Setup(object):
         """
 
         envPath: str = path.join(getcwd(), self.args.yamlcfg)
-        configsPath: str = path.join(getcwd(), "configs")
 
         try:
 
             if self.checkPath(envPath):
-                conf.YAML_CONF["PATH"]["configs"] = configsPath
                 conf.YAML_CONF["PATH"]["environment"] = envPath
                 yml.writeConf(conf.YAML_CONF)
 
