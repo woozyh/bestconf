@@ -78,7 +78,7 @@ class Setup(object):
 
         for username in usernames:
             configsPath: str = path.join(getcwd(), "configs", username)
-            conf.YAML_CONF["PATH"]["configs"].append([username, configsPath])
+            conf.YAML_CONF["PATH"]["configs"].append({username: configsPath})
             
     def setupYaml(self,) -> bool:
         """
