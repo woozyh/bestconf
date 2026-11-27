@@ -14,6 +14,7 @@ from argparse    import (
 from os          import (
     path,
     getcwd,
+    makedirs,
 )
 
 
@@ -36,6 +37,8 @@ class Run(object):
             if args.yamlcfg:
                 self.proxy: str = args.proxy
                 self.yamlPath: str = path.join(getcwd(), args.yamlcfg)
+                self.platform: str = "linux"
+                self.configType: str = "1" # "0" means udp and "1" tcp
 
             else:
                 raise Exception("Error, configuration file is not specified.")
@@ -89,16 +92,19 @@ class Run(object):
         configsPath: str = self.getConfigsPath()
         loginCredentials: list[list[str, str]] = self.getLoginCredentials()
 
-        if self.proxy:
-            options = browser.Options("firefox", self.proxy, "socks", 5, configsPath)
-        else:
-            options = browser.Options("firefox", self.proxy, configsPath)
-
         for username, password in loginCredentials:
+            for _path in yml.readConf(self.yamlPath, "PATH", "configs"):
+                if username in _path:
+                    configsPath: str = path.join(_path[username], "udp-all" if self.configType=="0" else "tcp-all")
+                    if self.proxy:
+                        options = browser.Options("firefox", self.proxy, "socks", 5, downloadPath=configsPath)
+                    else:
+                        options = browser.Options("firefox", self.proxy, downloadPath=configsPath)
+
             broser = browser.Driver(options)
 
             broser.login(username, password)
-            broser.getConfig("linux", "0")
+            broser.getConfig(self.platform, self.configType)
             broser.findCredentials()
 
             newCredential: dict = self.updateCredentials(username, [broser.getCredentials.username, broser.getCredentials.password])
