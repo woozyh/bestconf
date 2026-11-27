@@ -24,3 +24,9 @@ python3 run.py -y configuration.yaml
 # Run with proxy
 python3 run.py -y configuration.yaml - p host:port
 
+# Run connection test on configs
+./testConfigs.sh -d /path/to/username/configs -y configuration.yaml -c
+
+# Run speed test on configs
+./testConfigs.sh -d /path/to/username/backup -y configuration.yaml -c -s
+```
