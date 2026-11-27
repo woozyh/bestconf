@@ -7,6 +7,7 @@ from subprocess import check_call
 from os         import (
     path,
     getcwd,
+    makedirs,
 )
 from utils      import (
     yml,
@@ -69,6 +70,17 @@ class Setup(object):
         for username, password in zip(usernames, passwords):
             conf.YAML_CONF["LOGIN"].append([username, password])
 
+    def setSubDirs(self, _path: str, subDirs: list[str]) -> None:
+        """Making subDirs under the specified username dir.
+
+        :param _path: the path which subDirs need to be created.
+        :param subDirs: directories which must be built.
+        :return:
+        """
+
+        for _dir in subDirs:
+            makedirs(path.join(_path, _dir), exist_ok=True)
+
     def setConfigsPath(self, usernames: list[str]) -> None:
         """Setting config paths.
 
@@ -76,9 +88,12 @@ class Setup(object):
         :return:
         """
 
+        subDirs: list[str] = ["android", "linux", "backup", "udp-all", "tcp-all"]
+        
         for username in usernames:
             configsPath: str = path.join(getcwd(), "configs", username)
             conf.YAML_CONF["PATH"]["configs"].append({username: configsPath})
+            self.setSubDirs(configsPath, subDirs)
             
     def setupYaml(self,) -> bool:
         """
