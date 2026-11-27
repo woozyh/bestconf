@@ -170,7 +170,7 @@ class Setup(object):
                     print(f"Not installed -> {notInstalled}. \nTrying to install them:\n")
 
                     for module in notInstalled:
-                        check_call([python, "-m", "pip", "install", module])
+                        check_call([python, "-m", "pip", "install", module[0]])
 
                 else:
                     print("All needed modules installed.")
