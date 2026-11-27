@@ -9,6 +9,9 @@ Downloading openvpn configs from protonvpn and test them for connection.
 git clone https://github.com/woozyh/bestconf.git
 cd bestconf
 
+# Install requierments on an env
+pip install -r requierments.txt
+
 # Setup help
 python3 setup.py --help
 
